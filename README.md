@@ -1,69 +1,66 @@
 # agentrocky-win
 
-A Windows port of [itmesneha/agentrocky](https://github.com/itmesneha/agentrocky) — a desktop companion that puts an animated pixel-art character (Rocky) on your taskbar, powered by [Claude Code](https://claude.ai/code).
+A pixel-art companion that walks along your Windows taskbar and runs Claude Code.
 
-Rocky walks back and forth along your taskbar. Click him to open a retro terminal-style chat window and talk to Claude directly. When a task finishes, he celebrates with a jazz dance.
+> Based on [itmesneha/agentrocky](https://github.com/itmesneha/agentrocky) by Sneha Sarkar — this is a Windows port of her excellent macOS app, with the same character, the same animation timings, the same speech bubbles.
 
-> **Status:** v1 shipped — installer + portable `.exe` available.
+![Rocky on Windows](docs/screenshot.png)
 
----
+## Quickstart
+
+1. Download `agentrocky Setup 0.1.0.exe` (or the portable build) from the [Releases](../../releases) page.
+2. Run it. Windows SmartScreen will warn you that the binary is unsigned — click **More info → Run anyway**.
+3. Rocky appears walking along the bottom of your screen. Click him to chat.
 
 ## Requirements
 
 - Windows 10 or 11
-- [Claude Code CLI](https://claude.ai/code) installed and **logged in** (`claude /login` once from any terminal). agentrocky uses your existing Pro/Max subscription's OAuth credentials at `~/.claude/.credentials.json` — no separate API key.
+- [Claude Code CLI](https://docs.anthropic.com/en/docs/claude-code/overview) installed and logged in:
 
-## Install (end users)
+  ```powershell
+  npm install -g @anthropic-ai/claude-code
+  claude /login
+  ```
 
-1. Download `agentrocky Setup 0.1.0.exe` (NSIS installer) **or** `agentrocky-0.1.0-portable.exe` (single self-contained executable, no install needed) from the latest release.
-2. Run it. **Windows SmartScreen** will warn you because the binary is unsigned (see ADR-005). Click **More info → Run anyway**.
-3. Rocky appears walking along the bottom of your screen. Click him to chat.
+- A Claude Pro or Max subscription. agentrocky uses your existing OAuth credentials at `~/.claude/.credentials.json` — no separate API key.
 
-## Run from source (developers)
+## What's different from the macOS original
+
+The user-facing behavior is intentionally identical. The implementation has to do extra work in a few places to make that true on Windows:
+
+- **Taskbar anchoring.** Rocky positions himself relative to the Windows work area above the taskbar (instead of macOS's Dock). v1 supports the standard bottom taskbar; other positions fall back to the bottom of the screen.
+- **`claude.cmd` resolution.** The Claude Code CLI installs at one of several locations on Windows (`%APPDATA%\npm`, `%LOCALAPPDATA%\Microsoft\WinGet\Links`, etc.). agentrocky probes them and spawns by absolute path with `shell: false` — no `PATH` shenanigans, no shell-escape bugs.
+- **DPI-scaling-friendly rendering.** The 80×80 pixel art uses `image-rendering: pixelated` so it stays crisp at 100 / 125 / 150 / 175 / 200% scaling.
+- **Stream-JSON CRLF tolerance.** The macOS parser assumes `\n`-delimited frames; Windows pipes can deliver `\r\n`. The Windows parser tolerates both.
+- **Windows-friendly transparent overlay.** `transparent: true` + `focusable: true` + no explicit `backgroundColor` is the combination that survives DWM compositing on Windows 10/11. (Some other plausible combinations make the window vanish after first paint.)
+- **Single primary display only.** Multi-monitor setups see Rocky on the primary. v2 candidate.
+
+## Building from source
 
 ```powershell
-git clone <this repo>
+git clone https://github.com/Dhevenddra/agentrocky-win.git
 cd agentrocky-win
 npm install
+npm run build
 npm start
 ```
 
-## Build a packaged release
+`npm run package` produces an NSIS installer + portable `.exe` in `release/`. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for port philosophy and the locked tech stack.
 
-```powershell
-npm run package
-```
+## Roadmap
 
-Produces in `release/`:
-- `agentrocky Setup 0.1.0.exe` — NSIS installer (~84 MB)
-- `agentrocky-0.1.0-portable.exe` — single self-contained executable
+- Code signing (clear the SmartScreen warning).
+- Multi-monitor support.
+- Multi-line chat input.
 
-## Quitting
+No timelines.
 
-A **system tray icon** (a tiny Rocky near your clock) controls the app:
+## Credits
 
-- **Single left-click** the tray icon → toggle Rocky's visibility.
-- **Right-click** the tray icon → context menu with **Show / Hide Rocky** and **Quit Rocky**.
-
-Quitting via the tray cleanly stops the persistent Claude Code subprocess.
-
-## Sprite states
-
-| State | Frames | Trigger |
-|---|---|---|
-| Standing | `stand.png` | Chat window is open |
-| Walking | `walkleft1.png`, `walkleft2.png` | Default; bounces at screen edges |
-| Jazz | `jazz1.png`, `jazz2.png`, `jazz3.png` | Task complete (3 s) or random idle (every 15–45 s, 2 s) |
-
-## v1 scope
-
-- **Single primary display only** (multi-monitor is v2 — see `docs/DECISIONS.md` ADR-002)
-- **No telemetry, ever** (ADR-003)
-- **Tech stack:** Electron + TypeScript + React + Vite (ADR-001)
-- **Unsigned binaries** — SmartScreen warning expected on first run (ADR-005)
-
-For full behavior catalog see `docs/ORIGINAL_REFERENCE.md`. For Mac→Windows translation notes see `docs/PORT_MAP.md`.
+- **[Sneha Sarkar](https://github.com/itmesneha)** ([LinkedIn](https://www.linkedin.com/in/snesarka/)) — original macOS [agentrocky](https://github.com/itmesneha/agentrocky). The character, animation timings, speech bubbles, and chat aesthetic are all hers.
+- **[Dhevenddra](https://github.com/Dhevenddra)** ([LinkedIn](https://www.linkedin.com/in/dhevenddra/)) — Windows port.
+- **[Anthropic](https://www.anthropic.com)** — Claude Code, the agent Rocky runs.
 
 ## License
 
-Same as the upstream `itmesneha/agentrocky` project. Sprite art © Sneha.
+MIT. See [`LICENSE`](LICENSE).
