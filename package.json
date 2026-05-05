@@ -1,0 +1,36 @@
+{
+  "name": "agentrocky-win",
+  "version": "0.1.0",
+  "description": "Windows port of agentrocky — desktop pixel-art companion powered by Claude Code",
+  "main": "dist-electron/main/index.js",
+  "private": true,
+  "author": "Dhevenddra (port); upstream: itmesneha",
+  "license": "MIT",
+  "scripts": {
+    "dev:vite": "vite",
+    "dev:tsc": "tsc -p tsconfig.main.json --watch",
+    "build:renderer": "vite build",
+    "build:main": "tsc -p tsconfig.main.json",
+    "build:preload": "esbuild src/main/preload.ts --bundle --platform=node --target=node20 --external:electron --format=cjs --outfile=dist-electron/main/preload.js",
+    "build:icon": "node scripts/make-icon.cjs",
+    "build": "npm run build:main && npm run build:preload && npm run build:renderer",
+    "start": "npm run build && electron .",
+    "package": "npm run build && npm run build:icon && electron-builder"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.17",
+    "@types/react": "^18.3.28",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8",
+    "esbuild": "^0.28.0",
+    "png-to-ico": "^3.0.1",
+    "typescript": "^5.9.3",
+    "vite": "^5.4.21"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  }
+}

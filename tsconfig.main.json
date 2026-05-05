@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "outDir": "dist-electron",
+    "rootDir": "src",
+    "types": ["node"],
+    "lib": ["ES2022"],
+    "sourceMap": true
+  },
+  "include": ["src/main/**/*", "src/shared/**/*"],
+  "exclude": ["src/main/preload.ts"]
+}

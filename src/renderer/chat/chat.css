@@ -1,0 +1,112 @@
+:root {
+  --bg: #0a0a0a;
+  --bg-input: rgba(0, 0, 0, 0.5);
+  --divider: rgba(101, 217, 106, 0.3);
+  --c-user: #e6e6e6;
+  --c-assistant: #65d96a;
+  --c-system: rgba(101, 217, 106, 0.5);
+  --c-tool: #67d2e8;
+  --c-error: #ff6e6e;
+  --c-prompt-label: rgba(101, 217, 106, 0.5);
+  --c-prompt-glyph-ready: #65d96a;
+  --c-prompt-glyph-pending: rgba(101, 217, 106, 0.3);
+}
+
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  color: var(--c-user);
+  font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+  font-size: 12px;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+  overflow: hidden;
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.log {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.log::-webkit-scrollbar { width: 6px; }
+.log::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.08); border-radius: 3px; }
+
+.line {
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.4;
+}
+
+.line.user      { color: var(--c-user); }
+.line.assistant { color: var(--c-assistant); }
+.line.system    { color: var(--c-system); }
+.line.tool      { color: var(--c-tool); }
+.line.error     { color: var(--c-error); }
+
+.cursor-block {
+  color: var(--c-assistant);
+  opacity: 0.8;
+}
+
+.divider {
+  height: 1px;
+  background: var(--divider);
+  flex: 0 0 auto;
+}
+
+.input-row {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  background: var(--bg-input);
+}
+
+.prompt-label {
+  font-size: 11px;
+  color: var(--c-prompt-label);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 120px;
+  direction: rtl; /* truncate from the head, Mac-style */
+  text-align: left;
+}
+
+.prompt-glyph {
+  color: var(--c-prompt-glyph-ready);
+}
+
+.prompt-glyph.pending {
+  color: var(--c-prompt-glyph-pending);
+}
+
+.input {
+  flex: 1 1 auto;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--c-assistant);
+  font: inherit;
+  font-size: 12px;
+  caret-color: var(--c-assistant);
+  -webkit-user-select: text;
+  user-select: text;
+}

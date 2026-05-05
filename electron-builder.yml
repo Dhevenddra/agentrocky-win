@@ -1,0 +1,45 @@
+appId: dev.dhevenddra.agentrocky-win
+productName: agentrocky
+copyright: © 2026 Dhevenddra. Sprite art © Sneha (itmesneha/agentrocky).
+
+directories:
+  output: release
+  buildResources: build
+
+# Files to ship inside the asar bundle. Everything the runtime touches must
+# be listed here — Vite output, the compiled main + bundled preload, the
+# package manifest, and the runtime PNG used by tray.ts (still loaded from
+# the source path even when packaged).
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - package.json
+  - src/renderer/sprite/assets/sprites/stand.png
+
+# Don't unpack stand.png from the asar — Tray.nativeImage.createFromPath
+# can read directly from inside an asar (Electron auto-resolves).
+
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  allowElevation: true
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  uninstallDisplayName: agentrocky
+  shortcutName: agentrocky
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+
+portable:
+  artifactName: agentrocky-${version}-portable.exe
